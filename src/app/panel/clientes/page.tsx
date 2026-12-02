@@ -30,6 +30,18 @@ function cleanWhatsAppPhone(phone?: string | null): string | null {
   return null;
 }
 
+function isWebLeadRow(row: {
+  quoteSource: string | null;
+  notes: string | null;
+}) {
+  const lowerNotes = row.notes?.toLowerCase() ?? "";
+  return (
+    row.quoteSource === "website" ||
+    lowerNotes.includes("cotizador web") ||
+    lowerNotes.includes("lead desde landing")
+  );
+}
+
 export default async function ClientesPage({
   searchParams,
 }: {
@@ -71,19 +83,12 @@ export default async function ClientesPage({
   const allClients = Array.from(clientMap.values());
 
   const totalCount = allClients.length;
-  const webLeadsCount = allClients.filter(
-    (c) =>
-      c.quoteSource === "website" ||
-      c.notes?.toLowerCase().includes("cotizador web"),
-  ).length;
+  const webLeadsCount = allClients.filter(isWebLeadRow).length;
   const activeQuotesCount = allClients.filter((c) => Boolean(c.budgetId)).length;
 
   const filteredClients = allClients.filter((c) => {
     if (filtro === "web") {
-      return (
-        c.quoteSource === "website" ||
-        c.notes?.toLowerCase().includes("cotizador web")
-      );
+      return isWebLeadRow(c);
     }
     if (filtro === "cotizaciones") {
       return Boolean(c.budgetId);
@@ -92,9 +97,7 @@ export default async function ClientesPage({
   });
 
   const items: RecordItem[] = filteredClients.map((row) => {
-    const isWebLead =
-      row.quoteSource === "website" ||
-      row.notes?.toLowerCase().includes("cotizador web");
+    const isWebLead = isWebLeadRow(row);
 
     const waPhone = cleanWhatsAppPhone(row.phone);
     const waText = encodeURIComponent(
@@ -235,7 +238,7 @@ export default async function ClientesPage({
           className={`panel-card p-4 transition ${filtro === "web" ? "ring-2 ring-ep3-navy" : "hover:border-ep3-navy/30"}`}
         >
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Leads Web (/cotizar)
+            Leads Web
           </div>
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-2xl font-bold text-ep3-navy">{webLeadsCount}</span>

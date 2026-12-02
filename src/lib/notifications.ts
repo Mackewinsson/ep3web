@@ -145,3 +145,19 @@ export async function countNewQuotes(): Promise<number> {
     .where(eq(quoteRequests.status, "new"));
   return Number(row?.value ?? 0);
 }
+
+export async function countUnreadLeadNotifications(
+  staffUserId: string,
+): Promise<number> {
+  const [row] = await db
+    .select({ value: count() })
+    .from(notifications)
+    .where(
+      and(
+        eq(notifications.staffUserId, staffUserId),
+        eq(notifications.type, "new_lead"),
+        isNull(notifications.readAt),
+      ),
+    );
+  return Number(row?.value ?? 0);
+}

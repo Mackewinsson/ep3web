@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { logoutAction } from "@/lib/actions/auth";
 import {
   countNewQuotes,
+  countUnreadLeadNotifications,
   countUnreadNotifications,
   listNotificationsForStaff,
 } from "@/lib/notifications";
@@ -28,6 +29,10 @@ export default async function PanelLayout({
     : 0;
   const newQuotesCount =
     session && session.role === "admin" ? await countNewQuotes() : 0;
+  const newLeadsCount =
+    session && session.role === "admin"
+      ? await countUnreadLeadNotifications(session.sub)
+      : 0;
 
   return (
     <PanelShell
@@ -37,6 +42,7 @@ export default async function PanelLayout({
       notifications={notifications}
       unreadCount={unreadCount}
       newQuotesCount={newQuotesCount}
+      newLeadsCount={newLeadsCount}
     >
       {children}
     </PanelShell>

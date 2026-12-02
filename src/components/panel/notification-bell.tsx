@@ -28,10 +28,12 @@ export function NotificationBell({
   initialItems,
   unreadCount,
   onNewQuotesCountChange,
+  onNewLeadsCountChange,
 }: {
   initialItems: NotificationDto[];
   unreadCount: number;
   onNewQuotesCountChange?: (count: number) => void;
+  onNewLeadsCountChange?: (count: number) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState(initialItems);
@@ -69,6 +71,9 @@ export function NotificationBell({
         unreadRef.current = next.unreadCount;
         if (typeof next.newQuotesCount === "number") {
           onNewQuotesCountChange?.(next.newQuotesCount);
+        }
+        if (typeof next.newLeadsCount === "number") {
+          onNewLeadsCountChange?.(next.newLeadsCount);
         }
         if (next.unreadCount > previousUnread) {
           router.refresh();

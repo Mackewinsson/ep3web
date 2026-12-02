@@ -7,6 +7,7 @@ import { notifications } from "@/db/schema";
 import { requireStaff } from "@/lib/auth";
 import {
   countNewQuotes,
+  countUnreadLeadNotifications,
   countUnreadNotifications,
   listNotificationsForStaff,
 } from "@/lib/notifications";
@@ -44,5 +45,9 @@ export async function getPanelNotifications() {
   const items = await listNotificationsForStaff(session.sub);
   const unreadCount = await countUnreadNotifications(session.sub);
   const newQuotesCount = session.role === "admin" ? await countNewQuotes() : 0;
-  return { items, unreadCount, newQuotesCount };
+  const newLeadsCount =
+    session.role === "admin"
+      ? await countUnreadLeadNotifications(session.sub)
+      : 0;
+  return { items, unreadCount, newQuotesCount, newLeadsCount };
 }

@@ -30,10 +30,12 @@ const DRIVER_NAV = [
 function NavLinks({
   role,
   newQuotesCount = 0,
+  newLeadsCount = 0,
   onNavigate,
 }: {
   role: StaffRole;
   newQuotesCount?: number;
+  newLeadsCount?: number;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
@@ -46,7 +48,12 @@ function NavLinks({
           item.href === "/panel"
             ? pathname === "/panel"
             : pathname.startsWith(item.href);
-        const isQuotesLink = item.href === "/panel/cotizaciones";
+        const badgeCount =
+          item.href === "/panel/cotizaciones"
+            ? newQuotesCount
+            : item.href === "/panel/clientes"
+              ? newLeadsCount
+              : 0;
         return (
           <Link
             key={item.href}
@@ -59,7 +66,7 @@ function NavLinks({
             }`}
           >
             <span>{item.label}</span>
-            {isQuotesLink && newQuotesCount > 0 ? (
+            {badgeCount > 0 ? (
               <span
                 className={`inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold ${
                   active
@@ -67,7 +74,7 @@ function NavLinks({
                     : "bg-ep3-yellow text-ep3-navy"
                 }`}
               >
-                {newQuotesCount > 99 ? "99+" : newQuotesCount}
+                {badgeCount > 99 ? "99+" : badgeCount}
               </span>
             ) : null}
           </Link>
@@ -98,6 +105,7 @@ export function PanelShell({
   notifications = [],
   unreadCount = 0,
   newQuotesCount = 0,
+  newLeadsCount = 0,
 }: {
   children: React.ReactNode;
   userName?: string | null;
@@ -106,13 +114,20 @@ export function PanelShell({
   notifications?: NotificationDto[];
   unreadCount?: number;
   newQuotesCount?: number;
+  newLeadsCount?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [quotesCount, setQuotesCount] = useState(newQuotesCount);
   const [syncedQuotesCount, setSyncedQuotesCount] = useState(newQuotesCount);
+  const [leadsCount, setLeadsCount] = useState(newLeadsCount);
+  const [syncedLeadsCount, setSyncedLeadsCount] = useState(newLeadsCount);
   if (syncedQuotesCount !== newQuotesCount) {
     setSyncedQuotesCount(newQuotesCount);
     setQuotesCount(newQuotesCount);
+  }
+  if (syncedLeadsCount !== newLeadsCount) {
+    setSyncedLeadsCount(newLeadsCount);
+    setLeadsCount(newLeadsCount);
   }
   const pathname = usePathname();
   const [menuPath, setMenuPath] = useState(pathname);
@@ -137,7 +152,11 @@ export function PanelShell({
       <aside className="hidden w-56 shrink-0 flex-col border-r border-ep3-navy/20 bg-ep3-navy text-white shadow-[8px_0_28px_-12px_rgb(0_31_84_/_0.45)] md:flex">
         <SidebarBrand role={role} />
         <nav className="flex flex-1 flex-col gap-1 p-3">
-          <NavLinks role={role} newQuotesCount={quotesCount} />
+          <NavLinks
+            role={role}
+            newQuotesCount={quotesCount}
+            newLeadsCount={leadsCount}
+          />
         </nav>
         <div className="border-t border-white/10 p-3">
           <Link
@@ -180,6 +199,7 @@ export function PanelShell({
               <NavLinks
                 role={role}
                 newQuotesCount={quotesCount}
+                newLeadsCount={leadsCount}
                 onNavigate={closeMenu}
               />
             </nav>
@@ -220,6 +240,7 @@ export function PanelShell({
               initialItems={notifications}
               unreadCount={unreadCount}
               onNewQuotesCountChange={setQuotesCount}
+              onNewLeadsCountChange={setLeadsCount}
             />
             {firstName ? (
               <span className="hidden max-w-[7rem] truncate text-sm text-ep3-navy/80 sm:inline">
