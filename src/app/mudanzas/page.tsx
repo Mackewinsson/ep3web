@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { LandingLeadForm } from "@/components/mudanzas/LandingLeadForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
+import { buildMudanzasPageJsonLd } from "@/lib/seo/structured-data";
 
-export const metadata: Metadata = {
-  title: "Mudanzas y Transporte en Chile | Cotiza rápido",
-  description:
-    "Servicio profesional de mudanzas, fletes y transporte de carga en Santiago y todo Chile. Déjanos tus datos y te contactamos a la brevedad.",
-  alternates: {
-    canonical: "/mudanzas",
-  },
-};
+const title = "Mudanzas y Transporte en Chile | Cotiza rápido";
+const description =
+  "Servicio profesional de mudanzas, fletes y transporte de carga en Santiago y todo Chile. Déjanos tus datos y te contactamos a la brevedad.";
+
+export const metadata: Metadata = publicPageMetadata({
+  title,
+  description,
+  path: "/mudanzas",
+});
 
 const HIGHLIGHTS = [
   {
@@ -31,6 +35,8 @@ const HIGHLIGHTS = [
 
 export default function MudanzasLandingPage() {
   return (
+    <>
+      <JsonLd data={buildMudanzasPageJsonLd()} />
     <div className="min-h-dvh flex flex-col bg-slate-50 text-slate-900">
       {/* No-escape header: brand mark only, no outbound navigation */}
       <header className="border-b border-white/10 bg-ep3-navy text-white">
@@ -104,5 +110,6 @@ export default function MudanzasLandingPage() {
         Santiago y todo Chile.
       </footer>
     </div>
+    </>
   );
 }

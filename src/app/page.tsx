@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { publicPageMetadata } from "@/lib/seo/page-metadata";
+import { buildHomePageJsonLd } from "@/lib/seo/structured-data";
+import { SITE_NAME } from "@/lib/site";
 import { GallerySection } from "@/components/GallerySection";
 import {
   PackagesSection,
@@ -16,6 +21,16 @@ import { isPhotoGalleryEnabled } from "@/lib/feature-flags";
 import theme from "@/theme.json";
 
 const { navy, yellow, kraft } = theme.colors;
+
+const homeTitle = `${SITE_NAME} | Transporte y Mudanzas`;
+const homeDescription =
+  "Servicio de mudanzas, fletes y transporte de carga en Santiago y todo Chile.";
+
+export const metadata: Metadata = publicPageMetadata({
+  title: homeTitle,
+  description: homeDescription,
+  path: "/",
+});
 
 const BOXES: {
   top?: string;
@@ -248,6 +263,8 @@ export default async function Home({
   ];
 
   return (
+    <>
+      <JsonLd data={buildHomePageJsonLd()} />
     <div className="bg-slate-50 text-slate-900">
       {/* ── Header ─────────────────────────────────────────────── */}
       <header
@@ -477,5 +494,6 @@ export default async function Home({
         </div>
       </footer>
     </div>
+    </>
   );
 }
